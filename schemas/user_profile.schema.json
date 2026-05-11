@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "User Profile",
+  "type": "object",
+  "required": [
+    "profile"
+  ],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "required": [
+        "subject_id",
+        "roles",
+        "authn",
+        "privacy"
+      ],
+      "properties": {
+        "subject_id": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authn": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "webauthn": {
+              "type": "object"
+            },
+            "sso": {
+              "type": "object"
+            }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "properties": {
+            "pseudonymous": {
+              "type": "boolean"
+            },
+            "analytics_opt_in": {
+              "type": "boolean"
+            }
+          }
+        },
+        "hashes": {
+          "type": "object",
+          "properties": {
+            "profile_hash": {
+              "type": "string"
+            },
+            "policy_hash": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

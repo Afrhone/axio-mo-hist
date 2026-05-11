@@ -1,0 +1,18 @@
+services:
+  ui:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ../../ui:/usr/share/nginx/html:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  promoter:
+    image: python:3.12-alpine
+    command: ["python", "/app/modules/promotion_engine.py"]
+    volumes:
+      - ../../modules:/app/modules:ro
+      - /srv/axiomohist/promotions:/data/promotions
+    read_only: true

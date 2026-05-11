@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "id": "axiomohist_graph",
+    "title": "AXIOMOHIST Infosystem",
+    "version": "0.1.0",
+    "view": "relations"
+  },
+  "nodes": [
+    {
+      "id": "raw",
+      "label": "Raw/Data Lake",
+      "group": "data",
+      "kind": "tier0",
+      "size": 24,
+      "x": 0.12,
+      "y": 0.25,
+      "z": 0.1,
+      "trust": 0.45,
+      "promotion_score": 0.2
+    },
+    {
+      "id": "compiler",
+      "label": "Compiler",
+      "group": "agents",
+      "kind": "agent",
+      "size": 18,
+      "x": 0.28,
+      "y": 0.24,
+      "z": 0.16,
+      "trust": 0.72,
+      "promotion_score": 0.4
+    },
+    {
+      "id": "validator",
+      "label": "Validator",
+      "group": "agents",
+      "kind": "agent",
+      "size": 18,
+      "x": 0.4,
+      "y": 0.18,
+      "z": 0.2,
+      "trust": 0.83,
+      "promotion_score": 0.55
+    },
+    {
+      "id": "linker",
+      "label": "Linker",
+      "group": "agents",
+      "kind": "agent",
+      "size": 16,
+      "x": 0.4,
+      "y": 0.34,
+      "z": 0.24,
+      "trust": 0.78,
+      "promotion_score": 0.43
+    },
+    {
+      "id": "graph",
+      "label": "Knowledge Graph",
+      "group": "graph",
+      "kind": "asset",
+      "size": 24,
+      "x": 0.54,
+      "y": 0.28,
+      "z": 0.42,
+      "trust": 0.8,
+      "promotion_score": 0.61
+    },
+    {
+      "id": "promotion",
+      "label": "Promotion Surface",
+      "group": "ui",
+      "kind": "surface",
+      "size": 22,
+      "x": 0.68,
+      "y": 0.22,
+      "z": 0.35,
+      "trust": 0.76,
+      "promotion_score": 0.88
+    },
+    {
+      "id": "provenance",
+      "label": "Provenance Log",
+      "group": "trust",
+      "kind": "ledger",
+      "size": 22,
+      "x": 0.58,
+      "y": 0.48,
+      "z": 0.3,
+      "trust": 0.92,
+      "promotion_score": 0.67
+    },
+    {
+      "id": "fido",
+      "label": "FIDO/SSO",
+      "group": "trust",
+      "kind": "identity",
+      "size": 18,
+      "x": 0.72,
+      "y": 0.46,
+      "z": 0.26,
+      "trust": 0.9,
+      "promotion_score": 0.5
+    },
+    {
+      "id": "ceph",
+      "label": "CephFS/RBD",
+      "group": "infra",
+      "kind": "storage",
+      "size": 18,
+      "x": 0.3,
+      "y": 0.6,
+      "z": 0.3,
+      "trust": 0.74,
+      "promotion_score": 0.3
+    },
+    {
+      "id": "docker",
+      "label": "Docker Services",
+      "group": "infra",
+      "kind": "runtime",
+      "size": 18,
+      "x": 0.46,
+      "y": 0.64,
+      "z": 0.22,
+      "trust": 0.7,
+      "promotion_score": 0.32
+    },
+    {
+      "id": "lxd",
+      "label": "LXD Cluster",
+      "group": "infra",
+      "kind": "runtime",
+      "size": 18,
+      "x": 0.2,
+      "y": 0.72,
+      "z": 0.26,
+      "trust": 0.68,
+      "promotion_score": 0.27
+    },
+    {
+      "id": "learner",
+      "label": "Learner",
+      "group": "human",
+      "kind": "role",
+      "size": 20,
+      "x": 0.78,
+      "y": 0.72,
+      "z": 0.12,
+      "trust": 0.6,
+      "promotion_score": 0.7
+    },
+    {
+      "id": "mentor",
+      "label": "Mentor",
+      "group": "human",
+      "kind": "role",
+      "size": 18,
+      "x": 0.64,
+      "y": 0.76,
+      "z": 0.18,
+      "trust": 0.82,
+      "promotion_score": 0.74
+    },
+    {
+      "id": "muse",
+      "label": "Muse",
+      "group": "human-ai",
+      "kind": "role",
+      "size": 18,
+      "x": 0.88,
+      "y": 0.62,
+      "z": 0.2,
+      "trust": 0.57,
+      "promotion_score": 0.53
+    },
+    {
+      "id": "grasshopper",
+      "label": "Grasshopper Bridge",
+      "group": "bridge",
+      "kind": "bridge",
+      "size": 18,
+      "x": 0.88,
+      "y": 0.32,
+      "z": 0.6,
+      "trust": 0.65,
+      "promotion_score": 0.28
+    }
+  ],
+  "edges": [
+    {
+      "source": "raw",
+      "target": "compiler",
+      "type": "compiled_to",
+      "weight": 1.0
+    },
+    {
+      "source": "compiler",
+      "target": "validator",
+      "type": "validated_by",
+      "weight": 1.0
+    },
+    {
+      "source": "compiler",
+      "target": "linker",
+      "type": "backlinked_by",
+      "weight": 0.8
+    },
+    {
+      "source": "validator",
+      "target": "graph",
+      "type": "promotes_into",
+      "weight": 0.9
+    },
+    {
+      "source": "linker",
+      "target": "graph",
+      "type": "enriches",
+      "weight": 0.8
+    },
+    {
+      "source": "graph",
+      "target": "promotion",
+      "type": "rendered_on",
+      "weight": 1.0
+    },
+    {
+      "source": "graph",
+      "target": "provenance",
+      "type": "logged_in",
+      "weight": 0.8
+    },
+    {
+      "source": "promotion",
+      "target": "learner",
+      "type": "adapts_to",
+      "weight": 0.8
+    },
+    {
+      "source": "mentor",
+      "target": "promotion",
+      "type": "reviews",
+      "weight": 0.7
+    },
+    {
+      "source": "muse",
+      "target": "promotion",
+      "type": "generates_for",
+      "weight": 0.6
+    },
+    {
+      "source": "fido",
+      "target": "provenance",
+      "type": "signs",
+      "weight": 0.8
+    },
+    {
+      "source": "ceph",
+      "target": "docker",
+      "type": "backs",
+      "weight": 0.6
+    },
+    {
+      "source": "lxd",
+      "target": "docker",
+      "type": "hosts",
+      "weight": 0.5
+    },
+    {
+      "source": "graph",
+      "target": "grasshopper",
+      "type": "bridges_to",
+      "weight": 0.6
+    }
+  ]
+}

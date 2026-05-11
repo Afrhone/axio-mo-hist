@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AXIOMOHIST Dataviz Standalone</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a2c;--panel2:#1a2440;--text:#e8edf7;--muted:#9aabca;--line:#42516f;--accent:#8b5cf6;}
+*{box-sizing:border-box} html,body{margin:0;height:100%;background:radial-gradient(circle at top,#131d3d 0%,var(--bg) 55%);color:var(--text);font-family:Inter,system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto 1fr auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 18px;background:rgba(19,26,44,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+header h1{margin:0;font-size:18px;letter-spacing:.02em} .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+main{display:grid;grid-template-columns:340px 1fr;min-height:0} aside{padding:14px;border-right:1px solid var(--line);overflow:auto;background:rgba(19,26,44,.82)}
+#stageWrap{position:relative;min-height:0;overflow:hidden} #stage{position:absolute;inset:0}
+section{margin-bottom:14px} .panel{background:rgba(26,36,64,.9);border:1px solid var(--line);border-radius:16px;padding:12px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:rgba(26,36,64,.9);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px} .small{color:var(--muted);font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .metric{padding:10px;border-radius:12px;background:rgba(26,36,64,.9);border:1px solid var(--line)}
+.metric strong{display:block;font-size:22px} .legend{display:flex;flex-wrap:wrap;gap:8px} .legend span{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:999px;background:rgba(26,36,64,.8);border:1px solid var(--line);font-size:12px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block} footer{padding:8px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;background:rgba(19,26,44,.82)}
+canvas,svg{width:100%;height:100%;display:block} .hint{color:var(--muted);font-size:12px}
+@media (max-width: 980px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr} aside{border-right:none;border-bottom:1px solid var(--line);max-height:42vh} #stageWrap{min-height:58vh} .metrics{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AXIOMOHIST · dataviz standalone</h1>
+  <div class="controls">
+    <select id="renderer"><option value="svg">SVG</option><option value="canvas">Canvas</option><option value="webgl">WebGL</option></select>
+    <input id="search" type="search" placeholder="Filtrer un nœud…" />
+    <button id="layoutBtn">Réinitialiser layout</button>
+    <button id="exportSvgBtn">Exporter SVG</button>
+    <button id="exportJsonBtn">Exporter JSON</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <section class="panel"><h2 style="margin-top:0">Vue système</h2><div class="metrics">
+      <div class="metric"><div class="small">Nœuds</div><strong id="countNodes"></strong></div>
+      <div class="metric"><div class="small">Relations</div><strong id="countEdges"></strong></div>
+      <div class="metric"><div class="small">Trust moyen</div><strong id="avgTrust"></strong></div>
+    </div></section>
+    <section class="panel"><h2 style="margin-top:0">Légende</h2><div class="legend" id="legend"></div></section>
+    <section class="panel"><h2 style="margin-top:0">Meta</h2><pre id="meta"></pre></section>
+    <section class="panel"><h2 style="margin-top:0">Promotion surface</h2><div id="promotionPanel"></div></section>
+    <section class="panel"><h2 style="margin-top:0">Inspection</h2><pre id="inspector">Sélectionne un nœud</pre><p class="hint">SVG et Canvas supportent la sélection directe. WebGL sert surtout à la vue spatiale.</p></section>
+  </aside>
+  <section id="stageWrap"><div id="stage"></div></section>
+</main>
+<footer>Page autonome, sans serveur. Données embarquées dans le fichier HTML.</footer>
+<script>
+const GRAPH = {"meta": {"id": "axiomohist_graph", "title": "AXIOMOHIST Infosystem", "version": "0.1.0", "view": "relations"}, "nodes": [{"id": "raw", "label": "Raw/Data Lake", "group": "data", "kind": "tier0", "size": 24, "x": 0.12, "y": 0.25, "z": 0.1, "trust": 0.45, "promotion_score": 0.2}, {"id": "compiler", "label": "Compiler", "group": "agents", "kind": "agent", "size": 18, "x": 0.28, "y": 0.24, "z": 0.16, "trust": 0.72, "promotion_score": 0.4}, {"id": "validator", "label": "Validator", "group": "agents", "kind": "agent", "size": 18, "x": 0.4, "y": 0.18, "z": 0.2, "trust": 0.83, "promotion_score": 0.55}, {"id": "linker", "label": "Linker", "group": "agents", "kind": "agent", "size": 16, "x": 0.4, "y": 0.34, "z": 0.24, "trust": 0.78, "promotion_score": 0.43}, {"id": "graph", "label": "Knowledge Graph", "group": "graph", "kind": "asset", "size": 24, "x": 0.54, "y": 0.28, "z": 0.42, "trust": 0.8, "promotion_score": 0.61}, {"id": "promotion", "label": "Promotion Surface", "group": "ui", "kind": "surface", "size": 22, "x": 0.68, "y": 0.22, "z": 0.35, "trust": 0.76, "promotion_score": 0.88}, {"id": "provenance", "label": "Provenance Log", "group": "trust", "kind": "ledger", "size": 22, "x": 0.58, "y": 0.48, "z": 0.3, "trust": 0.92, "promotion_score": 0.67}, {"id": "fido", "label": "FIDO/SSO", "group": "trust", "kind": "identity", "size": 18, "x": 0.72, "y": 0.46, "z": 0.26, "trust": 0.9, "promotion_score": 0.5}, {"id": "ceph", "label": "CephFS/RBD", "group": "infra", "kind": "storage", "size": 18, "x": 0.3, "y": 0.6, "z": 0.3, "trust": 0.74, "promotion_score": 0.3}, {"id": "docker", "label": "Docker Services", "group": "infra", "kind": "runtime", "size": 18, "x": 0.46, "y": 0.64, "z": 0.22, "trust": 0.7, "promotion_score": 0.32}, {"id": "lxd", "label": "LXD Cluster", "group": "infra", "kind": "runtime", "size": 18, "x": 0.2, "y": 0.72, "z": 0.26, "trust": 0.68, "promotion_score": 0.27}, {"id": "learner", "label": "Learner", "group": "human", "kind": "role", "size": 20, "x": 0.78, "y": 0.72, "z": 0.12, "trust": 0.6, "promotion_score": 0.7}, {"id": "mentor", "label": "Mentor", "group": "human", "kind": "role", "size": 18, "x": 0.64, "y": 0.76, "z": 0.18, "trust": 0.82, "promotion_score": 0.74}, {"id": "muse", "label": "Muse", "group": "human-ai", "kind": "role", "size": 18, "x": 0.88, "y": 0.62, "z": 0.2, "trust": 0.57, "promotion_score": 0.53}, {"id": "grasshopper", "label": "Grasshopper Bridge", "group": "bridge", "kind": "bridge", "size": 18, "x": 0.88, "y": 0.32, "z": 0.6, "trust": 0.65, "promotion_score": 0.28}], "edges": [{"source": "raw", "target": "compiler", "type": "compiled_to", "weight": 1.0}, {"source": "compiler", "target": "validator", "type": "validated_by", "weight": 1.0}, {"source": "compiler", "target": "linker", "type": "backlinked_by", "weight": 0.8}, {"source": "validator", "target": "graph", "type": "promotes_into", "weight": 0.9}, {"source": "linker", "target": "graph", "type": "enriches", "weight": 0.8}, {"source": "graph", "target": "promotion", "type": "rendered_on", "weight": 1.0}, {"source": "graph", "target": "provenance", "type": "logged_in", "weight": 0.8}, {"source": "promotion", "target": "learner", "type": "adapts_to", "weight": 0.8}, {"source": "mentor", "target": "promotion", "type": "reviews", "weight": 0.7}, {"source": "muse", "target": "promotion", "type": "generates_for", "weight": 0.6}, {"source": "fido", "target": "provenance", "type": "signs", "weight": 0.8}, {"source": "ceph", "target": "docker", "type": "backs", "weight": 0.6}, {"source": "lxd", "target": "docker", "type": "hosts", "weight": 0.5}, {"source": "graph", "target": "grasshopper", "type": "bridges_to", "weight": 0.6}]};
+const STAGE = document.getElementById('stage');
+const META = document.getElementById('meta');
+const INSPECTOR = document.getElementById('inspector');
+const PROMOTION = document.getElementById('promotionPanel');
+const rendererSel = document.getElementById('renderer');
+const searchInput = document.getElementById('search');
+const legendEl = document.getElementById('legend');
+const palette = {data:'#7dd3fc', agents:'#34d399', graph:'#c084fc', ui:'#f59e0b', trust:'#f87171', infra:'#94a3b8', human:'#60a5fa', 'human-ai':'#22c55e', bridge:'#fbbf24'};
+const initialPositions = new Map(GRAPH.nodes.map(n => [n.id, {x:n.x,y:n.y,z:n.z}]));
+let currentGraph = structuredClone(GRAPH);
+function nodeColor(n){ return palette[n.group] || '#e2e8f0'; }
+function norm(n,w,h){ return {x:n.x*w,y:n.y*h}; }
+function filterGraph(term){
+  if(!term) return structuredClone(GRAPH);
+  const q = term.toLowerCase();
+  const keepIds = new Set(GRAPH.nodes.filter(n => [n.label,n.group,n.kind,n.id].some(v => String(v).toLowerCase().includes(q))).map(n => n.id));
+  const edges = GRAPH.edges.filter(e => keepIds.has(e.source) || keepIds.has(e.target));
+  edges.forEach(e => (keepIds.add(e.source), keepIds.add(e.target)));
+  return {meta:GRAPH.meta, nodes:GRAPH.nodes.filter(n => keepIds.has(n.id)).map(n=>({...n})), edges:edges.map(e=>({...e}))};
+}
+function refreshInfo(graph){
+  META.textContent = JSON.stringify(graph.meta,null,2);
+  document.getElementById('countNodes').textContent = graph.nodes.length;
+  document.getElementById('countEdges').textContent = graph.edges.length;
+  const trust = graph.nodes.reduce((s,n)=>s+(n.trust||0),0)/(graph.nodes.length||1);
+  document.getElementById('avgTrust').textContent = trust.toFixed(2);
+  renderPromotion(graph.nodes);
+  renderLegend(graph.nodes);
+}
+function renderLegend(nodes){
+  legendEl.innerHTML='';
+  [...new Set(nodes.map(n=>n.group))].forEach(group=>{
+    const s=document.createElement('span');
+    s.innerHTML=`<i style="background:${palette[group]||'#e2e8f0'}"></i>${group}`;
+    legendEl.appendChild(s);
+  });
+}
+function renderPromotion(nodes){
+  PROMOTION.innerHTML='';
+  [...nodes].sort((a,b)=>(b.promotion_score||0)-(a.promotion_score||0)).slice(0,6).forEach(n=>{
+    const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`<strong>${n.label}</strong><div class="small">group=${n.group} · trust=${(n.trust ?? 0).toFixed ? n.trust.toFixed(2):n.trust} · promotion=${(n.promotion_score ?? 0).toFixed ? n.promotion_score.toFixed(2):n.promotion_score}</div>`;
+    PROMOTION.appendChild(el);
+  });
+}
+function inspect(node){ INSPECTOR.textContent = JSON.stringify(node,null,2); }
+function resetLayout(){
+  currentGraph.nodes.forEach(n => { const p = initialPositions.get(n.id); if(p) Object.assign(n,p); });
+  render();
+}
+function getLookup(graph){ return Object.fromEntries(graph.nodes.map(n=>[n.id,n])); }
+function renderSVG(graph){
+  STAGE.innerHTML='';
+  const w = STAGE.clientWidth || 900, h = STAGE.clientHeight || 700; const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox',`0 0 ${w} ${h}`); svg.style.background='#0b1020';
+  const defs=document.createElementNS(ns,'defs'); defs.innerHTML='<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'; svg.appendChild(defs);
+  const lookup=getLookup(graph);
+  graph.edges.forEach(e=>{ const A=lookup[e.source], B=lookup[e.target]; if(!A||!B) return; const a=norm(A,w,h), b=norm(B,w,h); const line=document.createElementNS(ns,'line'); line.setAttribute('x1',a.x); line.setAttribute('y1',a.y); line.setAttribute('x2',b.x); line.setAttribute('y2',b.y); line.setAttribute('stroke','#42516f'); line.setAttribute('stroke-opacity','0.85'); line.setAttribute('stroke-width',1+(e.weight||1)); svg.appendChild(line); });
+  graph.nodes.forEach(n=>{ const p=norm(n,w,h); const g=document.createElementNS(ns,'g'); const c=document.createElementNS(ns,'circle'); c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r',n.size||12); c.setAttribute('fill',nodeColor(n)); c.setAttribute('filter','url(#glow)'); c.style.cursor='pointer'; c.addEventListener('click',()=>inspect(n)); const t=document.createElementNS(ns,'text'); t.setAttribute('x',p.x+(n.size||12)+6); t.setAttribute('y',p.y+4); t.setAttribute('fill','#e8edf7'); t.setAttribute('font-size','12'); t.textContent=n.label; g.appendChild(c); g.appendChild(t); svg.appendChild(g); });
+  STAGE.appendChild(svg);
+}
+function renderCanvas(graph){
+  STAGE.innerHTML=''; const canvas=document.createElement('canvas'); const dpr=window.devicePixelRatio||1; const w=STAGE.clientWidth||900, h=STAGE.clientHeight||700; canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+'px'; canvas.style.height=h+'px'; STAGE.appendChild(canvas); const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const lookup=getLookup(graph); let dragged=null;
+  const draw=()=>{ ctx.clearRect(0,0,w,h); ctx.fillStyle='#0b1020'; ctx.fillRect(0,0,w,h); graph.edges.forEach(e=>{ const A=lookup[e.source], B=lookup[e.target]; if(!A||!B) return; const a=norm(A,w,h), b=norm(B,w,h); ctx.strokeStyle='#42516f'; ctx.lineWidth=1+(e.weight||1); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }); graph.nodes.forEach(n=>{ const p=norm(n,w,h); ctx.fillStyle=nodeColor(n); ctx.beginPath(); ctx.arc(p.x,p.y,n.size||12,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#e8edf7'; ctx.font='12px sans-serif'; ctx.fillText(n.label,p.x+(n.size||12)+6,p.y+4); }); };
+  const findNode=(x,y)=>graph.nodes.findLast ? graph.nodes.findLast(n=>{ const p=norm(n,w,h); return Math.hypot(x-p.x,y-p.y)<=(n.size||12); }) : [...graph.nodes].reverse().find(n=>{ const p=norm(n,w,h); return Math.hypot(x-p.x,y-p.y)<=(n.size||12); });
+  canvas.addEventListener('pointerdown',ev=>{ const r=canvas.getBoundingClientRect(); const x=ev.clientX-r.left, y=ev.clientY-r.top; dragged=findNode(x,y); if(dragged) inspect(dragged); });
+  canvas.addEventListener('pointermove',ev=>{ if(!dragged) return; const r=canvas.getBoundingClientRect(); dragged.x=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/w)); dragged.y=Math.max(.05,Math.min(.95,(ev.clientY-r.top)/h)); draw(); });
+  addEventListener('pointerup',()=>dragged=null,{once:true}); canvas.addEventListener('click',ev=>{ const r=canvas.getBoundingClientRect(); const n=findNode(ev.clientX-r.left, ev.clientY-r.top); if(n) inspect(n); });
+  draw();
+}
+function renderWebGL(graph){
+  STAGE.innerHTML=''; const canvas=document.createElement('canvas'); canvas.width=STAGE.clientWidth||900; canvas.height=STAGE.clientHeight||700; STAGE.appendChild(canvas); const gl=canvas.getContext('webgl'); if(!gl){ STAGE.innerHTML='<pre>WebGL non disponible sur ce navigateur.</pre>'; return; }
+  const vs=`attribute vec3 a_pos; attribute float a_size; attribute vec3 a_color; varying vec3 v_color; void main(){ gl_Position=vec4(a_pos,1.0); gl_PointSize=a_size; v_color=a_color; }`;
+  const fs=`precision mediump float; varying vec3 v_color; void main(){ vec2 c=gl_PointCoord-vec2(0.5); if(dot(c,c)>0.25) discard; gl_FragColor=vec4(v_color,1.0); }`;
+  const compile=(type,src)=>{ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; };
+  const program=gl.createProgram(); gl.attachShader(program,compile(gl.VERTEX_SHADER,vs)); gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(program); gl.useProgram(program);
+  const pos=[], col=[], sizes=[]; graph.nodes.forEach(n=>{ pos.push(n.x*2-1,1-(n.y*2),(n.z||0)*.8-0.4); const hex=nodeColor(n).replace('#',''); col.push(parseInt(hex.slice(0,2),16)/255,parseInt(hex.slice(2,4),16)/255,parseInt(hex.slice(4,6),16)/255); sizes.push((n.size||12)*1.45); });
+  bind('a_pos',new Float32Array(pos),3); bind('a_color',new Float32Array(col),3); bind('a_size',new Float32Array(sizes),1); gl.clearColor(0.043,0.063,0.125,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS,0,graph.nodes.length);
+  canvas.addEventListener('click', ev=>inspect({renderer:'webgl', note:'La vue WebGL montre la profondeur z des nœuds. Utilise SVG ou Canvas pour la sélection exacte.', x:ev.offsetX, y:ev.offsetY}));
+  function bind(name,data,size){ const loc=gl.getAttribLocation(program,name); const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0); }
+}
+function render(){ currentGraph = filterGraph(searchInput.value.trim()); refreshInfo(currentGraph); const mode=rendererSel.value; if(mode==='svg') renderSVG(currentGraph); else if(mode==='canvas') renderCanvas(currentGraph); else renderWebGL(currentGraph); }
+function download(filename, content, type){ const blob=new Blob([content],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500); }
+document.getElementById('layoutBtn').addEventListener('click', resetLayout);
+document.getElementById('exportJsonBtn').addEventListener('click', ()=>download('axiomohist-graph.json', JSON.stringify(currentGraph,null,2), 'application/json'));
+document.getElementById('exportSvgBtn').addEventListener('click', ()=>{ if(rendererSel.value!=='svg'){ rendererSel.value='svg'; render(); } const svg=STAGE.querySelector('svg'); if(svg) download('axiomohist-dataviz.svg', new XMLSerializer().serializeToString(svg), 'image/svg+xml'); });
+rendererSel.addEventListener('change', render); searchInput.addEventListener('input', render); addEventListener('resize', render);
+refreshInfo(currentGraph); render();
+</script>
+</body></html>

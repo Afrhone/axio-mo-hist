@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AXIOMOHIST Infosystem</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1>AXIOMOHIST Infosystem</h1>
+    <div class="controls">
+      <select id="renderer">
+        <option value="svg">SVG</option>
+        <option value="canvas">Canvas</option>
+        <option value="webgl">WebGL</option>
+      </select>
+      <button id="reloadBtn">reload</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <section>
+        <h2>Meta</h2>
+        <pre id="meta"></pre>
+      </section>
+      <section>
+        <h2>Promotion</h2>
+        <div id="promotionPanel"></div>
+      </section>
+      <section>
+        <h2>Node</h2>
+        <pre id="inspector">Sélectionne un nœud</pre>
+      </section>
+    </aside>
+    <section id="stageWrap">
+      <div id="stage"></div>
+    </section>
+  </main>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

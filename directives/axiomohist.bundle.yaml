@@ -1,0 +1,48 @@
+project:
+  name: AXIOMOHIST Infosystem
+  paradigm:
+    - collective_intelligence
+    - verifiable_knowledge
+    - visible_agents
+    - hypergraph_ui
+    - contextual_promotion
+
+axiom:
+  statement: validity_requires_shared_verifiability
+  definition: Est valide ce qui peut être partagé, vérifié, corrigé et réutilisé sans privilège.
+
+roles:
+  learner: appropriates_and_decides
+  mentor: challenges_and_structures
+  muse: generates_and_explores
+  system: ensures_coherence_and_traceability
+
+knowledge_flow:
+  - generate
+  - challenge
+  - validate
+  - adapt
+  - promote
+
+trust_model:
+  identity: fido_centered
+  sso: oidc
+  properties:
+    - signed_actions
+    - traceable_provenance
+    - pseudonymous_subjects
+    - user_override
+
+infrastructure:
+  unix:
+    - systemd
+    - posix_acl
+    - users_and_groups
+  cluster:
+    - docker
+    - lxd
+    - ceph
+  ui:
+    - svg
+    - canvas
+    - webgl

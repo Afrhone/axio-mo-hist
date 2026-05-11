@@ -1,0 +1,29 @@
+{
+  "event": {
+    "event_id": "evt_0001842",
+    "ts": "2026-04-08T12:00:00Z",
+    "actor": {
+      "type": "user",
+      "subject_id": "usr_pseudo_9f3ab2e4c1d7aa10",
+      "authn": "fido2"
+    },
+    "action": "content_promoted",
+    "resource": {
+      "type": "knowledge_node",
+      "id": "kn_4491"
+    },
+    "validation": {
+      "peer_count": 4,
+      "mentor_count": 2,
+      "trace_score": 0.98
+    },
+    "chain": {
+      "prev_hash": "sha256:4bc0demo",
+      "event_hash": "sha256:88d1demo"
+    },
+    "signature": {
+      "mode": "detached",
+      "reference": "assertion_ref_demo_77ac"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "profiles": [
+    {
+      "profile": {
+        "subject_id": "usr_pseudo_9f3ab2e4c1d7aa10",
+        "roles": [
+          "learner",
+          "promoter"
+        ],
+        "authn": {
+          "type": "fido2+oidc",
+          "webauthn": {
+            "credential_id": "cred_demo_001",
+            "uv_required": true
+          },
+          "sso": {
+            "provider": "oidc",
+            "sub": "7d3f0a8f-oidc-sub-demo"
+          }
+        },
+        "privacy": {
+          "pseudonymous": true,
+          "analytics_opt_in": false
+        },
+        "hashes": {
+          "profile_hash": "sha256:84adc2ca9001eed9d36de7473c20ee3b3b27ee90f5c707dbea99ed2b8a27df60",
+          "policy_hash": "sha256:12ac44d8ee-demo"
+        }
+      }
+    },
+    {
+      "profile": {
+        "subject_id": "usr_pseudo_mentor_51ab88",
+        "roles": [
+          "mentor",
+          "reviewer"
+        ],
+        "authn": {
+          "type": "fido2",
+          "webauthn": {
+            "credential_id": "cred_demo_002",
+            "uv_required": true
+          }
+        },
+        "privacy": {
+          "pseudonymous": true,
+          "analytics_opt_in": false
+        },
+        "hashes": {
+          "profile_hash": "sha256:8527e4f1e07227099468e6d59ac61e9252fee0dab8664e528ca547256ec904ff",
+          "policy_hash": "sha256:12ac44d8ee-demo"
+        }
+      }
+    }
+  ]
+}

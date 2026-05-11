@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Promotion Policy",
+  "type": "object",
+  "required": [
+    "mohist_policy"
+  ],
+  "properties": {
+    "mohist_policy": {
+      "type": "object",
+      "properties": {
+        "standard": {
+          "type": "object"
+        },
+        "validation": {
+          "type": "object"
+        },
+        "promotion": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

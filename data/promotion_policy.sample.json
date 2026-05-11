@@ -1,0 +1,30 @@
+{
+  "mohist_policy": {
+    "standard": {
+      "name": "fa_public_standard",
+      "rule": "No promotion without shared verifiability"
+    },
+    "validation": {
+      "requires": [
+        "source_traceability",
+        "peer_review",
+        "mentor_review_or_equivalent",
+        "revocation_path",
+        "collective_benefit"
+      ]
+    },
+    "promotion": {
+      "score_formula": {
+        "traceability": 0.3,
+        "peer_validation": 0.2,
+        "mentor_validation": 0.2,
+        "collective_benefit": 0.2,
+        "contextual_relevance": 0.1
+      },
+      "entropy_gate": {
+        "mode": "max_entropy_exploration",
+        "purpose": "avoid_single_canonical_bias"
+      }
+    }
+  }
+}

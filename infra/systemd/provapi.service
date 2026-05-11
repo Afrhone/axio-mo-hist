@@ -1,0 +1,22 @@
+[Unit]
+Description=AXIOMOHIST Provenance API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=provapi
+Group=provapi
+ExecStart=/usr/bin/docker run --rm   --name axiomohist-provapi   --read-only   --security-opt=no-new-privileges:true   --cap-drop=ALL   --user 10001:10001   -p 127.0.0.1:8091:8091   -v /srv/axiomohist/logs:/data/logs   -v /srv/axiomohist/profiles:/data/profiles:ro   ghcr.io/example/axiomohist-provenance-api:latest
+Restart=always
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+ReadWritePaths=/srv/axiomohist/logs
+
+[Install]
+WantedBy=multi-user.target

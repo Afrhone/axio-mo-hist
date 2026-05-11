@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provenance Event",
+  "type": "object",
+  "required": [
+    "event"
+  ],
+  "properties": {
+    "event": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "ts",
+        "actor",
+        "action",
+        "resource",
+        "chain"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "object"
+        },
+        "action": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "object"
+        },
+        "validation": {
+          "type": "object"
+        },
+        "chain": {
+          "type": "object"
+        },
+        "signature": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

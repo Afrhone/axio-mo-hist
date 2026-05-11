@@ -1,0 +1,19 @@
+[Unit]
+Description=AXIOMOHIST Promotion UI
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=promote
+Group=promote
+ExecStart=/usr/bin/docker compose -f /opt/axiomohist/infra/docker/docker-compose.yml up --abort-on-container-exit
+ExecStop=/usr/bin/docker compose -f /opt/axiomohist/infra/docker/docker-compose.yml down
+WorkingDirectory=/opt/axiomohist
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/axiomohist/promotions /srv/axiomohist/graph
+
+[Install]
+WantedBy=multi-user.target

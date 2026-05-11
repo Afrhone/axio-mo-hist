@@ -1,0 +1,17 @@
+config:
+  limits.cpu: "4"
+  limits.memory: 8GiB
+  linux.kernel_modules: overlay,br_netfilter
+  security.nesting: "true"
+description: AXIOMOHIST application profile
+name: axiomohist-app
+
+devices:
+  root:
+    path: /
+    pool: default
+    type: disk
+  cephfs:
+    path: /srv/axiomohist/ceph
+    source: /cephfs/axiomohist
+    type: disk
